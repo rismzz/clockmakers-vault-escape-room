@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Vault — an escape room</title>
+<meta name="description" content="A one-room escape game: three locks, a clue hidden in plain sight, a keypad, a dial, and your inventory.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◷</span>
+      <div>
+        <h1>The Clockmaker's Vault</h1>
+        <p>One room. Three locks. Get out before the chime.</p>
+      </div>
+    </div>
+    <div class="hud" aria-label="Game status">
+      <div class="hud-box"><span class="hud-label">Time left</span><strong id="timer">10:00</strong></div>
+      <div class="hud-box"><span class="hud-label">Locks open</span><strong id="locks">0 / 3</strong></div>
+      <button id="hintBtn" type="button">Hint <span id="hintCount">(3)</span></button>
+      <button id="journalBtn" type="button">Journal</button>
+      <button id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+      <button id="restartBtn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <main id="stageWrap">
+    <section id="stage" aria-label="The clockmaker's vault. Click objects to examine them.">
+      <svg id="scene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Escape room scene">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2e3b3a"/><stop offset=".62" stop-color="#22302e"/><stop offset="1" stop-color="#17211f"/>
+          </linearGradient>
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5a4030"/><stop offset="1" stop-color="#2c1e15"/>
+          </linearGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7a5433"/><stop offset="1" stop-color="#4a2f1c"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2cd7e"/><stop offset=".55" stop-color="#c79a3d"/><stop offset="1" stop-color="#8a6520"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="uvGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#b388ff" stop-opacity=".55"/><stop offset="1" stop-color="#b388ff" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="wallpaper" width="72" height="72" patternUnits="userSpaceOnUse">
+            <path d="M36 8 L64 36 L36 64 L8 36 Z" fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="2"/>
+            <circle cx="36" cy="36" r="3" fill="#ffffff" fill-opacity=".05"/>
+          </pattern>
+        </defs>
+
+        <rect width="1280" height="560" fill="url(#wall)"/>
+        <rect width="1280" height="560" fill="url(#wallpaper)"/>
+        <polygon points="0,560 1280,560 1280,720 0,720" fill="url(#floor)"/>
+        <g stroke="#1d130c" stroke-opacity=".55" stroke-width="3">
+          <path d="M0 600 H1280"/><path d="M0 648 H1280"/><path d="M0 696 H1280"/>
+          <path d="M180 560 L90 720"/><path d="M430 560 L390 720"/><path d="M690 560 L700 720"/><path d="M950 560 L1010 720"/>
+        </g>
+        <rect y="548" width="1280" height="14" fill="#101816"/>
+        <ellipse cx="640" cy="668" rx="390" ry="42" fill="#6d2f35"/>
+        <ellipse cx="640" cy="668" rx="350" ry="34" fill="none" stroke="#d9b36c" stroke-width="3" stroke-dasharray="14 8"/>
+        <ellipse cx="640" cy="668" rx="250" ry="22" fill="none" stroke="#d9b36c" stroke-opacity=".5" stroke-width="2"/>
+
+        <!-- hanging lamp -->
+        <g aria-hidden="true">
+          <line x1="640" y1="0" x2="640" y2="72" stroke="#0e0e0e" stroke-width="5"/>
+          <circle cx="640" cy="150" r="190" fill="url(#lampGlow)"/>
+          <polygon points="585,118 695,118 665,72 615,72" fill="#173f3a" stroke="#d9b36c" stroke-width="3"/>
+          <circle cx="640" cy="124" r="17" fill="#ffe9b0"/>
+        </g>
+
+        <!-- painting: the clue in plain sight -->
+        <g class="hotspot" data-action="painting" tabindex="0" role="button" aria-label="Examine the painting">
+          <rect x="468" y="92" width="344" height="216" rx="8" fill="url(#wood)" stroke="#d9b36c" stroke-width="5"/>
+          <rect x="488" y="112" width="304" height="176" fill="#16283c"/>
+          <circle cx="716" cy="156" r="26" fill="#f4e3b2"/>
+          <polygon points="488,288 590,178 660,248 720,196 792,288" fill="#24425a"/>
+          <polygon points="488,288 560,216 640,288" fill="#1a3247"/>
+          <g id="paintingStripes">
+            <rect x="512" y="128" width="18" height="74" fill="#b33a3a"/>
+            <rect x="538" y="128" width="18" height="74" fill="#2e6da4"/>
+            <rect x="564" y="128" width="18" height="74" fill="#d9a441"/>
+            <rect x="590" y="128" width="18" height="74" fill="#3f8f5f"/>
+          </g>
+          <text x="640" y="330" text-anchor="middle" class="scene-label">THE FOUR SEASONS</text>
+          <g id="uvCode" opacity="0">
+            <circle cx="640" cy="200" r="150" fill="url(#uvGlow)"/>
+            <text x="640" y="228" text-anchor="middle" class="uv-text">3 · 8 · 1 · 4</text>
+          </g>
+        </g>
+
+        <!-- grandfather clock, stopped -->
+        <g class="hotspot" data-action="clock" tabindex="0" role="button" aria-label="Examine the grandfather clock">
+          <rect x="74" y="96" width="150" height="464" rx="14" fill="url(#wood)" stroke="#2c1a0e" stroke-width="4"/>
+          <rect x="92" y="116" width="114" height="150" rx="57" fill="#f3e6c8" stroke="url(#brass)" stroke-width="7"/>
+          <g stroke="#4a2f1c" stroke-width="3">
+            <line x1="149" y1="126" x2="149" y2="140"/><line x1="149" y1="242" x2="149" y2="256"/>
+            <line x1="102" y1="191" x2="116" y2="191"/><line x1="182" y1="191" x2="196" y2="191"/>
+          </g>
+          <line x1="149" y1="191" x2="118" y2="158" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+          <line x1="149" y1="191" x2="182" y2="205" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="149" cy="191" r="8" fill="#8a6520"/>
+          <text x="149" y="296" text-anchor="middle" class="scene-label light">4 : 17</text>
+          <rect x="104" y="316" width="90" height="196" rx="8" fill="#1b2a28" stroke="#d9b36c" stroke-width="3"/>
+          <line id="pendulumRod" x1="149" y1="330" x2="149" y2="452" stroke="url(#brass)" stroke-width="6"/>
+          <circle id="pendulumBob" cx="149" cy="468" r="25" fill="url(#brass)" stroke="#6e4f16" stroke-width="3"/>
+          <rect x="60" y="548" width="178" height="18" rx="6" fill="#33200f"/>
+        </g>
+
+        <!-- bookshelf with coloured books -->
+        <g aria-label="Bookshelf">
+          <rect x="252" y="150" width="190" height="410" fill="#3a2617" stroke="#20140a" stroke-width="4"/>
+          <g stroke="#20140a" stroke-width="5"><line x1="252" y1="286" x2="442" y2="286"/><line x1="252" y1="422" x2="442" y2="422"/></g>
+          <g id="bookRow"></g>
+          <g id="compartment">
+            <rect x="272" y="448" width="150" height="88" rx="6" fill="#241708" stroke="#d9b36c" stroke-width="3"/>
+            <text x="347" y="482" text-anchor="middle" class="scene-label light" id="compartmentLabel">SEALED</text>
+            <g id="screwdriverInShelf" opacity="0">
+              <rect x="306" y="498" width="58" height="12" rx="6" fill="#b33a3a"/>
+              <rect x="364" y="501" width="42" height="6" fill="#cfd6dd"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- desk: torch, note, safe below -->
+        <g>
+          <rect x="470" y="452" width="330" height="24" rx="5" fill="url(#wood)" stroke="#2c1a0e" stroke-width="3"/>
+          <rect x="492" y="476" width="26" height="92" fill="#3a2617"/>
+          <rect x="752" y="476" width="26" height="92" fill="#3a2617"/>
+          <g class="hotspot" data-action="note" tabindex="0" role="button" aria-label="Read the note on the desk">
+            <rect x="520" y="408" width="104" height="48" rx="4" fill="#f3e6c8" transform="rotate(-4 572 432)"/>
+            <g stroke="#8a7a55" stroke-width="3"><line x1="536" y1="424" x2="606" y2="418"/><line x1="538" y1="438" x2="596" y2="433"/></g>
+          </g>
+          <g class="hotspot" data-action="torch" tabindex="0" role="button" aria-label="Take the ultraviolet torch">
+            <g id="torchOnDesk">
+              <rect x="668" y="424" width="72" height="20" rx="9" fill="#263238" stroke="#90a4ae" stroke-width="2"/>
+              <polygon points="740,420 758,428 758,440 740,448" fill="#b388ff"/>
+              <circle cx="668" cy="434" r="11" fill="#37474f"/>
+            </g>
+          </g>
+          <g class="hotspot" data-action="safe" tabindex="0" role="button" aria-label="Open the keypad safe under the desk">
+            <rect x="596" y="486" width="140" height="82" rx="10" fill="#263238" stroke="#90a4ae" stroke-width="4"/>
+            <rect x="614" y="502" width="66" height="24" rx="4" fill="#10201a"/>
+            <text x="647" y="520" text-anchor="middle" class="safe-display" id="safeDisplay">• • • •</text>
+            <g fill="#546e7a"><circle cx="700" cy="508" r="6"/><circle cx="716" cy="508" r="6"/><circle cx="700" cy="528" r="6"/><circle cx="716" cy="528" r="6"/></g>
+            <circle cx="666" cy="548" r="11" fill="none" stroke="url(#brass)" stroke-width="5"/>
+            <text x="666" y="590" text-anchor="middle" class="scene-label light">KEYPAD SAFE</text>
+          </g>
+        </g>
+
+        <!-- vent -->
+        <g class="hotspot" data-action="vent" tabindex="0" role="button" aria-label="Examine the wall vent">
+          <rect x="856" y="150" width="118" height="92" rx="8" fill="#37474f" stroke="#90a4ae" stroke-width="3"/>
+          <g stroke="#16222a" stroke-width="7">
+            <line x1="872" y1="176" x2="958" y2="176"/><line x1="872" y1="198" x2="958" y2="198"/><line x1="872" y1="220" x2="958" y2="220"/>
+          </g>
+          <g fill="#cfd6dd"><circle cx="868" cy="162" r="5"/><circle cx="962" cy="162" r="5"/><circle cx="868" cy="230" r="5"/><circle cx="962" cy="230" r="5"/></g>
+          <g id="batteryInVent" opacity="0">
+            <rect x="892" y="182" width="46" height="24" rx="5" fill="#3f8f5f"/>
+            <rect x="938" y="188" width="8" height="12" fill="#cfd6dd"/>
+            <text x="915" y="199" text-anchor="middle" class="tiny-label">9V</text>
+          </g>
+        </g>
+
+        <!-- dial cabinet -->
+        <g class="hotspot" data-action="cabinet" tabindex="0" role="button" aria-label="Open the dial cabinet">
+          <rect x="846" y="300" width="150" height="190" rx="10" fill="url(#wood)" stroke="#2c1a0e" stroke-width="4"/>
+          <rect x="866" y="322" width="110" height="96" rx="8" fill="#241708" stroke="#d9b36c" stroke-width="3"/>
+          <g id="cabinetDials" class="dial-nums">
+            <text x="892" y="382" text-anchor="middle">0</text>
+            <text x="921" y="382" text-anchor="middle">0</text>
+            <text x="950" y="382" text-anchor="middle">0</text>
+          </g>
+          <text x="921" y="446" text-anchor="middle" class="scene-label light">DIAL CABINET</text>
+          <g id="fuseInCabinet" opacity="0">
+            <rect x="892" y="452" width="58" height="18" rx="8" fill="#b8e6c8" stroke="#3f8f5f" stroke-width="3"/>
+            <line x1="900" y1="461" x2="942" y2="461" stroke="#3f8f5f" stroke-width="3"/>
+          </g>
+        </g>
+
+        <!-- fuse box -->
+        <g class="hotspot" data-action="fusebox" tabindex="0" role="button" aria-label="Examine the fuse box">
+          <rect x="876" y="504" width="92" height="64" rx="8" fill="#455a64" stroke="#90a4ae" stroke-width="3"/>
+          <polygon points="912,514 896,540 908,540 900,560 928,534 914,534" fill="#ffd54f"/>
+          <circle id="fuseLight" cx="948" cy="536" r="8" fill="#b33a3a"/>
+          <text x="922" y="592" text-anchor="middle" class="scene-label light">FUSE BOX</text>
+        </g>
+
+        <!-- the door -->
+        <g class="hotspot" data-action="door" tabindex="0" role="button" aria-label="Try the vault door">
+          <rect x="1036" y="96" width="196" height="472" rx="12" fill="#173f3a" stroke="url(#brass)" stroke-width="6"/>
+          <rect x="1058" y="124" width="152" height="180" rx="8" fill="none" stroke="#d9b36c" stroke-opacity=".55" stroke-width="3"/>
+          <rect x="1058" y="330" width="152" height="180" rx="8" fill="none" stroke="#d9b36c" stroke-opacity=".55" stroke-width="3"/>
+          <circle cx="1134" cy="214" r="34" fill="none" stroke="url(#brass)" stroke-width="6"/>
+          <path d="M1134 180 V248 M1100 214 H1168" stroke="url(#brass)" stroke-width="5"/>
+          <g id="doorLock">
+            <rect x="1112" y="438" width="44" height="52" rx="8" fill="url(#brass)" stroke="#6e4f16" stroke-width="3"/>
+            <circle cx="1134" cy="458" r="8" fill="#33200f"/>
+            <rect x="1130" y="458" width="8" height="18" fill="#33200f"/>
+          </g>
+          <circle id="doorLight" cx="1134" cy="522" r="8" fill="#b33a3a"/>
+          <text x="1134" y="548" text-anchor="middle" class="scene-label light">VAULT DOOR</text>
+          <g id="doorOpen" opacity="0">
+            <rect x="1036" y="96" width="196" height="472" rx="12" fill="#fff3c4"/>
+            <polygon points="1036,568 1232,568 1280,720 960,720" fill="#ffe9b0" opacity=".55"/>
+            <text x="1134" y="330" text-anchor="middle" class="door-open-text">FREEDOM</text>
+          </g>
+        </g>
+
+        <rect id="darkVeil" width="1280" height="720" fill="#05080f" opacity="0" pointer-events="none"/>
+      </svg>
+
+      <div id="titleCard">
+        <p class="kicker">A one-room escape game</p>
+        <h2>The Clockmaker's Vault</h2>
+        <p>The clockmaker locked you in with his treasures — and his riddles.
+           Open <strong>three locks</strong>: the book compartment, the keypad safe and the dial cabinet.
+           Then power the door, turn the ornate key, and walk out.</p>
+        <ul class="howto">
+          <li>🖱 Click objects to examine and use them. Tab + Enter works too.</li>
+          <li>🎒 Click an inventory item to select it, then click where to use it.</li>
+          <li>◷ You have 10 minutes. Hints cost 30 seconds each.</li>
+        </ul>
+        <button id="startBtn" type="button">Start escaping</button>
+      </div>
+
+      <div id="endCard" hidden>
+        <p class="kicker" id="endKicker">You escaped</p>
+        <h2 id="endTitle">The vault door swings open</h2>
+        <p id="endText"></p>
+        <div id="endStats"></div>
+        <button id="againBtn" type="button">Play again</button>
+      </div>
+    </section>
+
+    <aside id="side">
+      <div id="message" role="status" aria-live="polite">The door clicks shut behind you. Somewhere, a clock that stopped long ago is still keeping a secret.</div>
+      <h3>Objective</h3>
+      <ol id="objectives"></ol>
+      <h3>Inventory <span class="muted">(click to select)</span></h3>
+      <div id="inventory" aria-label="Inventory"></div>
+      <p class="muted small">Selected: <strong id="selectedName">nothing</strong>. Click a selected item again to put it away.</p>
+    </aside>
+  </main>
+
+  <footer>Offline, no downloads, no tracking — everything on this page is drawn and sounded by its own code.</footer>
+</div>
+
+<div id="modalBackdrop" hidden>
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button id="modalClose" type="button" aria-label="Close">✕</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<p id="srStatus" role="status" aria-live="polite" class="sr-only"></p>
+<script src="./game.js"></script>
+</body>
+</html>
